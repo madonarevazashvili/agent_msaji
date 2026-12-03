@@ -1,0 +1,11 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# generated graph image
+debate_graph.png
