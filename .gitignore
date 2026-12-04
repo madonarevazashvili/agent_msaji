@@ -9,3 +9,6 @@ venv/
 
 # generated graph image
 debate_graph.png
+
+# local run output
+run_output.txt
