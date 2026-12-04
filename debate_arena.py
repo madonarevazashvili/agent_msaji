@@ -177,9 +177,16 @@ def run_debate(motion: str, rounds: int = 2):
 
 
 if __name__ == "__main__":
-    # Optional CLI: motion as arg 1, number of rounds as arg 2.
-    motion = sys.argv[1] if len(sys.argv) > 1 else (
-        "Social media has done more harm than good to society"
-    )
-    rounds = int(sys.argv[2]) if len(sys.argv) > 2 else 2
+    # Two ways to set the topic:
+    #  1) pass it on the command line:  python debate_arena.py "topic" 2
+    #  2) just run the script and type it when asked (interactive).
+    if len(sys.argv) > 1:
+        motion = sys.argv[1]
+        rounds = int(sys.argv[2]) if len(sys.argv) > 2 else 2
+    else:
+        motion = input("\nEnter the debate topic / debatis tema: ").strip()
+        if not motion:
+            motion = "Social media has done more harm than good to society"
+        r = input("How many rounds / ramdeni raundi? [default 2]: ").strip()
+        rounds = int(r) if r.isdigit() and int(r) > 0 else 2
     run_debate(motion, rounds)
