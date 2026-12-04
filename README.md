@@ -87,6 +87,26 @@ python debate_arena.py "Remote work is better than office work" 3
 
 ---
 
+## 🆓 უფასო ლოკალური გაშვება (Ollama) — API გასაღების გარეშე
+
+თუ OpenAI გასაღები არ გაქვს, იგივე აგენტი შეგიძლია გაუშვა **ლოკალურ მოდელზე** [Ollama](https://ollama.com)-თი — უფასოდ და ინტერნეტის გარეშე (მოდელის ერთჯერადი ჩამოწერის შემდეგ).
+
+```bash
+# 1. დააინსტალირე Ollama (https://ollama.com), შემდეგ ჩამოწერე მოდელი:
+ollama pull llama3.2
+
+# 2. დამატებითი პაკეტი:
+pip install langchain-ollama
+
+# 3. გაუშვი ლოკალური ვერსია:
+python debate_arena_ollama.py
+python debate_arena_ollama.py "AI will replace most jobs within 20 years" 2
+```
+
+> `debate_arena_ollama.py` იგივე ლოგიკაა, უბრალოდ `ChatOpenAI`-ს ნაცვლად `ChatOllama`-ს იყენებს. CPU-ზე უფრო ნელია; სისწრაფისთვის სცადე პატარა მოდელი (`ollama pull llama3.2:1b`) ან 1 რაუნდი.
+
+---
+
 ## 🖥️ მაგალითი შედეგი
 
 ```
