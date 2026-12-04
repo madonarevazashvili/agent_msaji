@@ -3,7 +3,7 @@ Debate Arena - LOCAL (Ollama) variant.
 
 Same agent as debate_arena.py, but runs on a LOCAL model via Ollama instead of
 OpenAI - so it needs no API key and costs nothing. Requires Ollama installed and
-the model pulled:  ollama pull llama3.2
+the model pulled:  ollama pull gemma3:4b
 
 Run:
     python debate_arena_ollama.py
@@ -11,6 +11,7 @@ Run:
     python debate_arena_ollama.py "Remote work is better than office work" 3
 """
 
+import os
 import sys
 from typing import Literal
 from typing_extensions import TypedDict
@@ -19,10 +20,13 @@ from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage
 from langgraph.graph import StateGraph, START, END
 
-MODEL = "llama3.2"  # local model served by Ollama
+# llama3.2 does NOT support Georgian well (garbled words). gemma3:4b supports
+# 140+ languages incl. Georgian. Override with env var DEBATE_MODEL if needed.
+MODEL = os.environ.get("DEBATE_MODEL", "gemma3:4b")
 
 # Debaters are fiery (higher temperature), the judge is cool.
-debater_llm = ChatOllama(model=MODEL, temperature=0.8)
+# Lower temperature keeps small models from drifting into other languages.
+debater_llm = ChatOllama(model=MODEL, temperature=0.3, repeat_penalty=1.1)
 judge_llm = ChatOllama(model=MODEL, temperature=0.0)
 
 
@@ -54,11 +58,17 @@ def _speak(side: str, state: DebateState) -> dict:
         f"- From round 2 on, directly REBUT the {opponent} side's latest point "
         f"before adding a new one.\n"
         f"- Use concrete reasoning or examples, not vague claims.\n"
-        f"- Never concede the debate - you are here to win."
+        f"- Never concede the debate - you are here to win.\n"
+        f"- IMPORTANT: Write your ENTIRE argument in the SAME LANGUAGE as the "
+        f"motion above. If the motion is in Georgian, answer in Georgian; "
+        f"if it is in English, answer in English. Use correct, natural Georgian "
+        f"spelling and grammar (Mkhedruli script); do not invent words."
     ))
     user = HumanMessage(content=(
         f"Debate so far:\n{_format_transcript(state['transcript'])}\n\n"
-        f"It is round {state['round']}. Give the {side} argument now."
+        f"It is round {state['round']}. Give the {side} argument now.\n"
+        f"Answer ONLY in the language of the motion. Do not mix in English, "
+        f"Spanish or any other language - not even single words."
     ))
 
     reply = debater_llm.invoke([system, user]).content.strip()
@@ -88,11 +98,15 @@ def judge_node(state: DebateState) -> dict:
         "PRO score: X/10 - one-line reason\n"
         "CON score: Y/10 - one-line reason\n"
         "WINNER: PRO or CON\n"
-        "WHY: one or two sentences."
+        "WHY: one or two sentences.\n\n"
+        "Keep the labels (PRO score, CON score, WINNER, WHY) and the words "
+        "PRO/CON in English, but write the reasons and the WHY line in the "
+        "SAME LANGUAGE as the motion (Georgian motion -> Georgian reasons)."
     ))
     user = HumanMessage(content=(
         f'Motion: "{state["motion"]}"\n\n'
-        f"Full debate:\n{_format_transcript(state['transcript'])}"
+        f"Full debate:\n{_format_transcript(state['transcript'])}\n\n"
+        f"Write the reasons and the WHY line in the same language as the motion."
     ))
     verdict = judge_llm.invoke([system, user]).content.strip()
     return {"verdict": verdict}
@@ -141,6 +155,11 @@ def run_debate(motion: str, rounds: int = 2):
 
 
 if __name__ == "__main__":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stdin.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
     # Two ways to set the topic:
     #  1) pass it on the command line:  python debate_arena_ollama.py "topic" 2
     #  2) just run the script and type it when asked (interactive).

@@ -74,7 +74,10 @@ def _speak(side: str, state: DebateState) -> dict:
         f"- From round 2 on, directly REBUT the {opponent} side's latest point "
         f"before adding a new one.\n"
         f"- Use concrete reasoning or examples, not vague claims.\n"
-        f"- Never concede the debate - you are here to win."
+        f"- Never concede the debate - you are here to win.\n"
+        f"- IMPORTANT: Write your ENTIRE argument in the SAME LANGUAGE as the "
+        f"motion above. If the motion is in Georgian, answer in Georgian; "
+        f"if it is in English, answer in English."
     ))
     user = HumanMessage(content=(
         f"Debate so far:\n{_format_transcript(state['transcript'])}\n\n"
@@ -110,7 +113,10 @@ def judge_node(state: DebateState) -> dict:
         "PRO score: X/10 - one-line reason\n"
         "CON score: Y/10 - one-line reason\n"
         "WINNER: PRO or CON\n"
-        "WHY: one or two sentences."
+        "WHY: one or two sentences.\n\n"
+        "Keep the labels (PRO score, CON score, WINNER, WHY) and the words "
+        "PRO/CON in English, but write the reasons and the WHY line in the "
+        "SAME LANGUAGE as the motion (Georgian motion -> Georgian reasons)."
     ))
     user = HumanMessage(content=(
         f'Motion: "{state["motion"]}"\n\n'

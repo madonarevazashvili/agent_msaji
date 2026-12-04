@@ -93,7 +93,7 @@ python debate_arena.py "Remote work is better than office work" 3
 
 ```bash
 # 1. დააინსტალირე Ollama (https://ollama.com), შემდეგ ჩამოწერე მოდელი:
-ollama pull llama3.2
+ollama pull gemma3:4b
 
 # 2. დამატებითი პაკეტი:
 pip install langchain-ollama
@@ -103,7 +103,7 @@ python debate_arena_ollama.py
 python debate_arena_ollama.py "AI will replace most jobs within 20 years" 2
 ```
 
-> `debate_arena_ollama.py` იგივე ლოგიკაა, უბრალოდ `ChatOpenAI`-ს ნაცვლად `ChatOllama`-ს იყენებს. CPU-ზე უფრო ნელია; სისწრაფისთვის სცადე პატარა მოდელი (`ollama pull llama3.2:1b`) ან 1 რაუნდი.
+> `debate_arena_ollama.py` იგივე ლოგიკაა, უბრალოდ `ChatOpenAI`-ს ნაცვლად `ChatOllama`-ს იყენებს. ნაგულისხმევი მოდელია `gemma3:4b`, რადგან ის ქართულ ენას უჭერს მხარს (`llama3.2` ქართულ სიტყვებს ამახინჯებს). სხვა მოდელის ასარჩევად გამოიყენე `DEBATE_MODEL` გარემოს ცვლადი. CPU-ზე უფრო ნელია, ამიტომ სცადე 1 რაუნდი. პატარა ლოკალური მოდელი ქართულში მაინც შეიძლება ზოგჯერ შეცდეს; საუკეთესო ხარისხს OpenAI ვერსია იძლევა.
 
 ---
 

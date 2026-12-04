@@ -12,3 +12,6 @@ debate_graph.png
 
 # local run output
 run_output.txt
+
+# local backups
+*.bak
