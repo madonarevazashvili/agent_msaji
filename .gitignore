@@ -15,3 +15,7 @@ run_output.txt
 
 # local backups
 *.bak
+
+# editor settings and Word lock files
+.vscode/
+~$*
